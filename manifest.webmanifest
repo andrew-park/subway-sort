@@ -1,0 +1,65 @@
+{
+  "id": "/subway-sort/",
+  "name": "8시 15분",
+  "short_name": "8시 15분",
+  "description": "오전 8시 15분, 지하철 승강장 줄 맨 앞 승객을 탭해 같은 노선 열차 칸에 태우는 1분 정렬 퍼즐 게임",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#F2F4F8",
+  "background_color": "#F2F4F8",
+  "categories": ["games", "puzzle"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./shot1.png",
+      "sizes": "636x1048",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "8시 15분 홈 화면과 오늘의 출근길"
+    },
+    {
+      "src": "./shot2.png",
+      "sizes": "636x1048",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "지하철 승강장 승객 정렬 플레이"
+    },
+    {
+      "src": "./shot3.png",
+      "sizes": "636x1048",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "역 테마 상점"
+    },
+    {
+      "src": "./banner.png",
+      "sizes": "1932x828",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "8시 15분 출근길 지하철 퍼즐"
+    }
+  ]
+}
