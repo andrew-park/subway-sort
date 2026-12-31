@@ -1,0 +1,95 @@
+name: Build MSIX
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-msix.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Prepare MSIX folder and icons
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force -Path msix_pkg\Assets | Out-Null
+
+          function Resize-Img($src, $dst, $w, $h) {
+            $img = [System.Drawing.Image]::FromFile((Resolve-Path $src))
+            $bmp = New-Object System.Drawing.Bitmap($w, $h)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.Clear([System.Drawing.ColorTranslator]::FromHtml('#F2F4F8'))
+            $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+            $side = [Math]::Min($w, $h)
+            $x = [int](($w - $side) / 2)
+            $y = [int](($h - $side) / 2)
+            $g.DrawImage($img, $x, $y, $side, $side)
+            $bmp.Save($dst, [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose(); $img.Dispose()
+          }
+
+          Resize-Img 'icon-512.png' 'msix_pkg\Assets\StoreLogo.png' 50 50
+          Resize-Img 'icon-512.png' 'msix_pkg\Assets\Square44x44Logo.png' 44 44
+          Resize-Img 'icon-512.png' 'msix_pkg\Assets\Square150x150Logo.png' 150 150
+          Resize-Img 'icon-512.png' 'msix_pkg\Assets\SplashScreen.png' 620 300
+
+          $manifest = @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+                   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+                   IgnorableNamespaces="uap">
+            <Identity Name="andrew724.815"
+                      Publisher="CN=9A499349-C86D-4348-9042-A5A596103266"
+                      Version="1.0.1.0"
+                      ProcessorArchitecture="neutral" />
+            <Properties>
+              <DisplayName>8시 15분</DisplayName>
+              <PublisherDisplayName>andrew724</PublisherDisplayName>
+              <Logo>Assets\StoreLogo.png</Logo>
+            </Properties>
+            <Dependencies>
+              <TargetDeviceFamily Name="Windows.Universal" MinVersion="10.0.17763.0" MaxVersionTested="10.0.22621.0" />
+            </Dependencies>
+            <Resources>
+              <Resource Language="ko-kr" />
+              <Resource Language="en-us" />
+            </Resources>
+            <Applications>
+              <Application Id="App" StartPage="https://andrew-park.github.io/subway-sort/">
+                <uap:VisualElements DisplayName="8시 15분"
+                                    Description="오전 8시 15분, 지하철 승강장 승객을 같은 노선 열차 칸에 태우는 1분 정렬 퍼즐 게임"
+                                    BackgroundColor="#F2F4F8"
+                                    Square150x150Logo="Assets\Square150x150Logo.png"
+                                    Square44x44Logo="Assets\Square44x44Logo.png">
+                  <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#F2F4F8" />
+                </uap:VisualElements>
+                <uap:ApplicationContentUriRules>
+                  <uap:Rule Type="include" WindowsRuntimeAccess="none" Match="https://andrew-park.github.io/subway-sort/*" />
+                  <uap:Rule Type="include" WindowsRuntimeAccess="none" Match="https://andrew-park.github.io/*" />
+                </uap:ApplicationContentUriRules>
+              </Application>
+            </Applications>
+            <Capabilities>
+              <Capability Name="internetClient" />
+            </Capabilities>
+          </Package>
+          '@
+          [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'msix_pkg\AppxManifest.xml'), $manifest, (New-Object System.Text.UTF8Encoding $false))
+
+      - name: Pack MSIX
+        shell: pwsh
+        run: |
+          $makeappx = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe' | Sort-Object FullName -Descending | Select-Object -First 1
+          Write-Host "Using: $($makeappx.FullName)"
+          & $makeappx.FullName pack /d msix_pkg /p Subway815.msix /o
+          Get-Item Subway815.msix
+
+      - name: Upload MSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Subway815-msix
+          path: Subway815.msix
